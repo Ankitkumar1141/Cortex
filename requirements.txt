@@ -2,11 +2,16 @@
 langchain
 langchain-core
 langchain-community
+langchain-text-splitters
 langgraph
 
-# Mistral AI
+# Mistral AI (LLM)
 langchain-mistralai
 mistralai
+
+# Google Gemini (Embeddings)
+langchain-google-genai
+google-generativeai
 
 # Environment variables
 python-dotenv
@@ -24,22 +29,26 @@ requests
 # Jupyter support (optional, useful during development)
 ipykernel
 
-## Database to store converstaions remotely
+## Database to store conversations
 langgraph-checkpoint-sqlite
 aiosqlite
 
 ## MCP integration
 langchain-mcp-adapters
 
-## tools 
-yfinance           
+## tools
+yfinance
 tzdata
-ddgs                
-wikipedia           
-arxiv               
-xmltodict           
-youtube-search 
-requests
+ddgs
+wikipedia
+arxiv
+xmltodict
+youtube-search
 beautifulsoup4
-numexpr            
-pint 
+numexpr
+pint
+
+## RAG dependencies
+faiss-cpu
+pypdf
+docx2txt

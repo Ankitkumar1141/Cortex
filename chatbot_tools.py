@@ -217,7 +217,11 @@ def unit_converter(value: float, from_unit: str, to_unit: str) -> str:
     except Exception as e:
         return f"Conversion failed: {e}"
 
+from rag.tool import search_knowledge_base
+
 tools = [
+    # personal knowledge base (RAG — FAISS + Gemini embeddings + parent-child chunking)
+    search_knowledge_base,
     # search & knowledge
     web_search,
     wikipedia,
