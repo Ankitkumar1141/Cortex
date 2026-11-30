@@ -209,9 +209,9 @@ The Streamlit sidebar includes a **📚 Knowledge Base** panel where you can:
 | Layer | Technology |
 |---|---|
 | Orchestration | LangGraph (`StateGraph`, `ToolNode`, `AsyncSqliteSaver`) |
-| LLM | Mistral AI via `langchain-mistralai` (`ministral-14b-2512`) |
-| Embeddings | Mistral AI (`mistral-embed`) via `langchain-mistralai` |
-| Vector store | ChromaDB (file-backed) via `langchain-chroma` |
+| LLM | Google Gemini via `langchain-google-genai` (`gemini-3.5-flash-lite`) |
+| Embeddings | Google Gemini (`gemini-embedding-2`) via `langchain-google-genai` |
+| Vector store | FAISS (file-backed) via `langchain-community` + `faiss-cpu` |
 | Document loading | `pypdf`, `python-docx`, built-in |
 | Text splitting | `langchain-text-splitters` (`RecursiveCharacterTextSplitter`) |
 | MCP | `langchain-mcp-adapters` |
@@ -228,16 +228,28 @@ The Streamlit sidebar includes a **📚 Knowledge Base** panel where you can:
 ├── chatbot_backend.py     # Graph: 3-way router, chat/rag/tool nodes, checkpointer
 ├── chatbot_tools.py       # Tool implementations (incl. search_knowledge_base)
 ├── chatbot_frontend.py    # Streamlit UI with streaming, KB panel, thread management
-├── rag_pipeline.py        # RAG engine: ingest, embed, retrieve, dedup, cite
-├── rag_tool.py            # LangChain @tool wrapper around rag_pipeline.retrieve()
-├── chroma_db/             # ChromaDB vector store (auto-created on first ingest)
+├── rag/                   # Modular parent-child RAG pipeline (FAISS + Gemini embeddings)
+│   ├── config.py
+│   ├── loader.py
+│   ├── chunker.py
+│   ├── embedder.py
+│   ├── store.py
+│   ├── retriever.py
+│   ├── ingestor.py
+│   ├── rag_pipeline.py
+│   └── tool.py
+├── eval/                  # Evaluation suite (router accuracy, tool-call success, RAG LLM-as-judge)
+│   ├── dataset.py
+│   ├── evaluator.py
+│   └── run_eval.py
+├── faiss_index/           # FAISS vector store + parent metadata (auto-created on first ingest)
 ├── chatbot.db             # SQLite conversation checkpoints
 ├── assets/
 │   ├── langsmith-trace-1.png
 │   └── langsmith-trace-2.png
 ├── basic_chatbot.py       # Simpler baseline version
 ├── requirements.txt
-└── .env.example           # Template for required environment variables
+└── env.example            # Template for required environment variables
 ```
 
 ## Getting Started
@@ -299,11 +311,32 @@ MCP_SERVERS = {
 
 Restart the app — the new server's tools are loaded automatically at startup.
 
+## Evaluation Suite
+
+An automated evaluation suite lives in `eval/` and benchmarks three dimensions:
+
+1. **Router Accuracy** — 12 labeled queries across `chat`, `rag`, and `tools` (including URL overrides).
+2. **Tool-Call Success Rate** — end-to-end tool invocation, non-error `ToolMessage` execution, and answer verification.
+3. **RAG Answer Quality (LLM-as-Judge)** — scores `context_relevance`, `faithfulness`, and `answer_relevance` (1–5), plus source citation rate and expected fact coverage against a temporary fixture document.
+
+```bash
+# Run all suites and export JSON report
+python -m eval.run_eval --suite all --output eval/results.json
+
+# Run a single suite
+python -m eval.run_eval --suite router
+python -m eval.run_eval --suite tools
+python -m eval.run_eval --suite rag
+```
+
 ## Configuration
 
 | Variable | Required | Description |
 |---|---|---|
-| `MISTRAL_API_KEY` | Yes | Mistral AI API key (used for both LLM and embeddings). |
+| `GEMINI_API_KEY` | Yes | Google Gemini API key (used for both chat LLM and embeddings). |
+| `GEMINI_CHAT_MODEL` | No | Gemini chat model. Defaults to `gemini-3.5-flash-lite`. |
+| `GEMINI_EMBED_MODEL` | No | Gemini embedding model. Defaults to `gemini-embedding-2`. |
+| `FAISS_INDEX_DIR` | No | Folder where FAISS index and metadata are stored. Defaults to `faiss_index`. |
 | `LANGSMITH_TRACING` | No | Set to `true` to enable tracing. |
 | `LANGSMITH_API_KEY` | No | LangSmith API key. |
 | `LANGSMITH_PROJECT` | No | Project name under which traces are grouped. |
@@ -320,13 +353,12 @@ With tracing enabled, each conversation turn produces a LangSmith trace showing:
 
 ## Known Limitations
 
-- **Router quality is unmeasured.** Routing accuracy has not yet been benchmarked on a labeled set.
 - **Limited routing context.** The router sees only the last three user messages, truncated.
 - **MCP tools loaded once at startup.** A restart is needed to pick up newly online servers.
 - **MCP transport: HTTP only.** Stdio transport is intentionally excluded for Windows compatibility.
-- **Single-node persistence.** `AsyncSqliteSaver` and ChromaDB (file-backed) are for local/single-user use, not concurrent multi-user deployment.
+- **Single-node persistence.** `AsyncSqliteSaver` and FAISS (file-backed) are for local/single-user use, not concurrent multi-user deployment.
 - **Embedding calls are synchronous.** Large document ingestion jobs block the event loop briefly.
-- **No automated tests or CI yet.**
+- **No CI workflow yet.**
 
 ## Roadmap
 
@@ -337,10 +369,10 @@ With tracing enabled, each conversation turn produces a LangSmith trace showing:
 - [x] Async graph with token-level streaming
 - [x] LangSmith tracing
 - [x] MCP integration — `MultiServerMCPClient` with `streamable_http` / `sse` transport
-- [x] **RAG pipeline** — document ingest (PDF/DOCX/TXT/MD), Mistral embeddings, ChromaDB, MMR retrieval, source citations, Streamlit upload UI, 3-way router
+- [x] **RAG pipeline** — parent-child chunking, document ingest (PDF/DOCX/TXT/MD/CSV), Gemini embeddings (`gemini-embedding-2`), FAISS vector store, source citations, Streamlit upload UI, 3-way router
+- [x] **Evaluation suite** — labeled set for router accuracy, tool-call success rate, and RAG answer quality (LLM-as-judge)
 
 **In progress / planned**
-- [ ] **Evaluation suite:** labeled set for router accuracy, tool-call success rate and RAG answer quality (RAGAS or LLM-as-judge)
 - [ ] **Human-in-the-loop approval** for side-effect tools using LangGraph interrupts
 - [ ] **Tests and CI:** unit tests for tools, routing logic, and RAG pipeline; GitHub Actions workflow
 - [ ] **Containerization and deployment:** Dockerfile and a hosted demo
