@@ -178,15 +178,15 @@ def delete_source(source_label: str) -> int:
             return 0
 
         if _faiss_vs is not None:
-            faiss_ids_to_delete = [
-                fid
-                for fid, did in _faiss_vs.index_to_docstore_id.items()
+            docstore_ids_to_delete = [
+                did
+                for did in _faiss_vs.index_to_docstore_id.values()
                 if _faiss_vs.docstore.search(did) is not None
                 and _faiss_vs.docstore.search(did).metadata.get("child_id")
                 in ids_to_remove
             ]
-            if faiss_ids_to_delete:
-                _faiss_vs.delete([str(i) for i in faiss_ids_to_delete])
+            if docstore_ids_to_delete:
+                _faiss_vs.delete(docstore_ids_to_delete)
 
         for pid in parent_ids_to_remove:
             _parent_store.pop(pid, None)

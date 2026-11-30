@@ -1,0 +1,239 @@
+{
+  "summary": {
+    "router": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "per_route": {
+        "chat": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "rag": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        },
+        "tools": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "tools": {
+      "total": 4,
+      "tool_invoked_rate": 1.0,
+      "tool_execution_success_rate": 1.0,
+      "end_to_end_pass_rate": 1.0
+    },
+    "rag": {
+      "total": 4,
+      "evaluated": 4,
+      "avg_context_relevance": 5.0,
+      "avg_faithfulness": 5.0,
+      "avg_answer_relevance": 5.0,
+      "citation_rate": 1.0,
+      "avg_fact_coverage": 1.0
+    }
+  },
+  "router_results": [
+    {
+      "id": "chat_greeting",
+      "expected": "chat",
+      "predicted": "chat",
+      "passed": true,
+      "note": "Simple greeting",
+      "error": ""
+    },
+    {
+      "id": "chat_coding",
+      "expected": "chat",
+      "predicted": "chat",
+      "passed": true,
+      "note": "Pure coding help",
+      "error": ""
+    },
+    {
+      "id": "chat_concept",
+      "expected": "chat",
+      "predicted": "chat",
+      "passed": true,
+      "note": "General concept explanation",
+      "error": ""
+    },
+    {
+      "id": "chat_writing",
+      "expected": "chat",
+      "predicted": "chat",
+      "passed": true,
+      "note": "Writing assistance",
+      "error": ""
+    },
+    {
+      "id": "rag_doc_alerting",
+      "expected": "rag",
+      "predicted": "rag",
+      "passed": true,
+      "note": "Explicitly references uploaded document",
+      "error": ""
+    },
+    {
+      "id": "rag_doc_retention",
+      "expected": "rag",
+      "predicted": "rag",
+      "passed": true,
+      "note": "Explicitly references uploaded file",
+      "error": ""
+    },
+    {
+      "id": "rag_doc_owner",
+      "expected": "rag",
+      "predicted": "rag",
+      "passed": true,
+      "note": "Explicitly references knowledge base",
+      "error": ""
+    },
+    {
+      "id": "rag_doc_summary",
+      "expected": "rag",
+      "predicted": "rag",
+      "passed": true,
+      "note": "Document summary request",
+      "error": ""
+    },
+    {
+      "id": "tools_url",
+      "expected": "tools",
+      "predicted": "tools",
+      "passed": true,
+      "note": "Deterministic URL override",
+      "error": ""
+    },
+    {
+      "id": "tools_calculator",
+      "expected": "tools",
+      "predicted": "tools",
+      "passed": true,
+      "note": "Arithmetic calculation",
+      "error": ""
+    },
+    {
+      "id": "tools_unit",
+      "expected": "tools",
+      "predicted": "tools",
+      "passed": true,
+      "note": "Unit conversion",
+      "error": ""
+    },
+    {
+      "id": "tools_datetime",
+      "expected": "tools",
+      "predicted": "tools",
+      "passed": true,
+      "note": "Live date/time lookup",
+      "error": ""
+    }
+  ],
+  "tool_results": [
+    {
+      "id": "tool_calc",
+      "expected_tool": "calculator",
+      "invoked_tools": [
+        "calculator"
+      ],
+      "tool_invoked": true,
+      "tool_succeeded": true,
+      "answer_ok": true,
+      "passed": true,
+      "error": ""
+    },
+    {
+      "id": "tool_unit_dist",
+      "expected_tool": "unit_converter",
+      "invoked_tools": [
+        "unit_converter"
+      ],
+      "tool_invoked": true,
+      "tool_succeeded": true,
+      "answer_ok": true,
+      "passed": true,
+      "error": ""
+    },
+    {
+      "id": "tool_time",
+      "expected_tool": "get_current_datetime",
+      "invoked_tools": [
+        "get_current_datetime"
+      ],
+      "tool_invoked": true,
+      "tool_succeeded": true,
+      "answer_ok": true,
+      "passed": true,
+      "error": ""
+    },
+    {
+      "id": "tool_unit_temp",
+      "expected_tool": "unit_converter",
+      "invoked_tools": [
+        "unit_converter"
+      ],
+      "tool_invoked": true,
+      "tool_succeeded": true,
+      "answer_ok": true,
+      "passed": true,
+      "error": ""
+    }
+  ],
+  "rag_results": [
+    {
+      "id": "rag_ports",
+      "query": "What ports and protocols does Project Aurora use for heartbeats and health checks?",
+      "retrieved_chunks": 3,
+      "context_relevance": 5,
+      "faithfulness": 5,
+      "answer_relevance": 5,
+      "has_citation": true,
+      "fact_coverage": 1.0,
+      "reasoning": "The retrieved context contained all necessary details about ports and protocols for Project Aurora. The generated answer accurately extracted this information without any hallucinations and directly addressed the user's question.",
+      "error": ""
+    },
+    {
+      "id": "rag_storage",
+      "query": "How long are raw heartbeat events stored, and how are hourly metrics exported?",
+      "retrieved_chunks": 3,
+      "context_relevance": 5,
+      "faithfulness": 5,
+      "answer_relevance": 5,
+      "has_citation": true,
+      "fact_coverage": 1.0,
+      "reasoning": "The retrieved context contained the exact details needed to answer both parts of the user's question, and the generated response correctly and faithfully utilized this information with proper citations.",
+      "error": ""
+    },
+    {
+      "id": "rag_alerts",
+      "query": "What are the PagerDuty and Slack alerting thresholds in Project Aurora?",
+      "retrieved_chunks": 2,
+      "context_relevance": 5,
+      "faithfulness": 5,
+      "answer_relevance": 5,
+      "has_citation": true,
+      "fact_coverage": 1.0,
+      "reasoning": "The retrieved architecture document contains the precise alerting thresholds for both PagerDuty and Slack, and the generated answer extracts and presents them accurately without hallucination.",
+      "error": ""
+    },
+    {
+      "id": "rag_owner",
+      "query": "Which team manages on-call rotation and who is the primary service owner?",
+      "retrieved_chunks": 3,
+      "context_relevance": 5,
+      "faithfulness": 5,
+      "answer_relevance": 5,
+      "has_citation": true,
+      "fact_coverage": 1.0,
+      "reasoning": "The retrieved context contains the exact answers required, and the generated response faithfully extracts this information directly addressing both parts of the user question without any hallucination.",
+      "error": ""
+    }
+  ]
+}
