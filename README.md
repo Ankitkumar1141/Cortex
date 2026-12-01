@@ -1,6 +1,6 @@
 <div align="center">
 
-# Multi-Tool Conversational AI Agent
+# Cortex
 
 **A routed, tool-augmented LLM agent with RAG, built on LangGraph and Mistral AI — with MCP integration, persistent memory, streaming responses and LangSmith observability.**
 

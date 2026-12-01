@@ -14,7 +14,7 @@ from rag import (
     list_sources,
 )
 
-st.set_page_config(page_title="Multi-Tool AI Agent", page_icon="🧠", layout="centered")
+st.set_page_config(page_title="Cortex", page_icon="🧠", layout="centered")
 
 
 def generate_thread_id() -> str:
@@ -77,7 +77,7 @@ if "rag_sources" not in st.session_state:
 
 add_thread(st.session_state["thread_id"])
 
-st.sidebar.title("🧠 Multi-Tool AI Agent")
+st.sidebar.title("🧠 Cortex")
 st.sidebar.caption("Mistral AI · LangGraph · MCP · RAG · LangSmith")
 
 if st.sidebar.button("➕  New Chat", use_container_width=True):
